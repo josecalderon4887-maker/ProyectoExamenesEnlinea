@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docente - Panel Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h2, h3 {
+            color: #333;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102,126,234,0.3);
+        }
+        .btn-success {
+            background: #00b894;
+        }
+        .btn-warning {
+            background: #f39c12;
+        }
+        .btn-menu {
+            background: #f39c12;
+        }
+        .materia-card, .pregunta-card, .resultado-card, .folio-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 5px solid #667eea;
+        }
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .opcion-item {
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .hidden {
+            display: none;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            background: #f0f0f0;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .calificacion-pendiente {
+            background: #ffeaa7;
+            color: #d63031;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .calificacion-aprobado {
+            background: #d4edda;
+            color: #155724;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .folio-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #fff;
+            border-left-width: 8px;
+        }
+        .folio-info {
+            flex: 2;
+        }
+        .folio-codigo {
+            font-family: monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .folio-estado {
+            min-width: 120px;
+            text-align: right;
+        }
+        .estado-disponible {
+            background: #d4edda;
+            color: #155724;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .estado-usado {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge-fecha {
+            font-size: 0.8em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        /* Modal de edición */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👨‍🏫 PANEL DOCENTE</h1>
+        
+        <div class="card">
+            <div class="info-box" id="docenteInfo"></div>
+            <button class="btn-menu" onclick="window.location.href='menu.html'">◀ VOLVER AL MENÚ</button>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="mostrarTab('Crear')">📝 CREAR EXAMEN</div>
+                <div class="tab" onclick="mostrarTab('Folios')">🔑 GENERAR FOLIOS</div>
+                <div class="tab" onclick="mostrarTab('Calificar')">✏️ CALIFICAR EXÁMENES</div>
+                <div class="tab" onclick="mostrarTab('Resultados')">📊 VER RESULTADOS</div>
+            </div>
+            
+            <!-- TAB 1: CREAR EXAMEN -->
+            <div id="tabCrear">
+                <h2>📚 PASO 1: CREAR MATERIA</h2>
+                <input type="text" id="nombreMateria" placeholder="Nombre de la materia (ej: Física)">
+                <button onclick="crearMateria()" class="btn-success">CREAR MATERIA</button>
+                
+                <h2>📋 PASO 2: SELECCIONAR MATERIA</h2>
+                <select id="selectMateria" onchange="cargarPreguntasMateria()">
+                    <option value="">-- Selecciona una materia --</option>
+                </select>
+                
+                <!-- Botón para exportar PDF (aparece al seleccionar materia) -->
+                <button id="btnExportarPDF" onclick="exportarExamenPDF()" class="btn-warning" style="display:none; margin-top:10px;">📄 EXPORTAR EXAMEN A PDF</button>
+                
+                <div id="panelPreguntas" class="hidden">
+                    <h2>❓ PASO 3: AGREGAR PREGUNTAS</h2>
+                    <div class="info-box"><strong>Materia seleccionada:</strong> <span id="materiaSeleccionada"></span></div>
+                    <h3>➕ NUEVA PREGUNTA</h3>
+                    <input type="text" id="textoPregunta" placeholder="Texto de la pregunta">
+                    <select id="tipoPregunta" onchange="mostrarOpciones()">
+                        <option value="abierta">📝 Pregunta Abierta</option>
+                        <option value="multiple">🔘 Opción Múltiple</option>
+                    </select>
+                    <div id="opcionesMultiple" class="hidden">
+                        <div class="opcion-item"><input type="text" id="opcionA" placeholder="Opción A"></div>
+                        <div class="opcion-item"><input type="text" id="opcionB" placeholder="Opción B"></div>
+                        <div class="opcion-item"><input type="text" id="opcionC" placeholder="Opción C"></div>
+                        <div class="opcion-item"><input type="text" id="opcionD" placeholder="Opción D"></div>
+                        <select id="respuestaCorrecta">
+                            <option value="A">A) Correcta</option>
+                            <option value="B">B) Correcta</option>
+                            <option value="C">C) Correcta</option>
+                            <option value="D">D) Correcta</option>
+                        </select>
+                    </div>
+                    <button onclick="guardarPregunta()" class="btn-success">GUARDAR PREGUNTA</button>
+                    <h3>📋 PREGUNTAS DE ESTA MATERIA</h3>
+                    <button onclick="cargarPreguntasMateria()">ACTUALIZAR LISTA</button>
+                    <div id="listaPreguntas"></div>
+                </div>
+            </div>
+            
+            <!-- TAB 2: GENERAR FOLIOS -->
+            <div id="tabFolios" class="hidden">
+                <h2>🔑 GENERAR FOLIO PARA ALUMNO</h2>
+                <div class="flex-row">
+                    <select id="selectMateriaFolio" style="flex:2">
+                        <option value="">-- Selecciona una materia --</option>
+                    </select>
+                    <select id="selectAlumnoFolio" style="flex:2">
+                        <option value="">-- Selecciona un alumno --</option>
+                    </select>
+                    <button onclick="generarFolio()" class="btn-success">GENERAR FOLIO</button>
+                </div>
+                <div id="folioGenerado" class="hidden" style="margin-top:20px;">
+                    <div class="folio-card" style="background:#00b894; color:white; text-align:center; font-size:1.5em; letter-spacing:2px;" id="folioDisplay">XXXX-XXXX-XXXX</div>
+                    <button onclick="copiarFolio()" class="btn-warning">📋 COPIAR FOLIO</button>
+                </div>
+                <h3>📋 FOLIOS GENERADOS</h3>
+                <div id="listaFolios" style="margin-top: 15px;">
+                    <div class="info-box">Selecciona una materia para ver sus folios.</div>
+                </div>
+            </div>
+            
+            <!-- TAB 3: CALIFICAR EXÁMENES -->
+            <div id="tabCalificar" class="hidden">
+                <h2>✏️ CALIFICAR EXÁMENES PENDIENTES</h2>
+                <div class="flex-row">
+                    <select id="selectMateriaCalificar" style="flex:1">
+                        <option value="">-- Selecciona una materia --</option>
+                    </select>
+                    <button onclick="cargarResultadosPendientes()" class="btn-success">BUSCAR PENDIENTES</button>
+                </div>
+                <div id="resultadosPendientes"></div>
+            </div>
+            
+            <!-- TAB 4: VER RESULTADOS -->
+            <div id="tabResultados" class="hidden">
+                <h2>📊 RESULTADOS FINALES</h2>
+                <div class="flex-row">
+                    <select id="selectMateriaResultados" style="flex:1">
+                        <option value="">-- Selecciona una materia --</option>
+                    </select>
+                    <button onclick="cargarResultadosFinales()" class="btn-success">MOSTRAR</button>
+                </div>
+                <div id="resultadosFinales"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, query, where, getDoc, deleteDoc } 
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBQcATGJPrVAgtGOdDnLf_-dwnStm63fJ8",
+            authDomain: "programacion-wed-16af8.firebaseapp.com",
+            projectId: "programacion-wed-16af8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const usuario = JSON.parse(sessionStorage.getItem('usuarioActual'));
+        if (!usuario || usuario.rol !== 'docente') window.location.href = 'index.html';
+        
+        document.getElementById('docenteInfo').innerHTML = `<strong>Bienvenido:</strong> ${usuario.nombre}`;
+        
+        let materiaActualId = null;
+        
+        window.mostrarTab = function(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            ['Crear','Folios','Calificar','Resultados'].forEach(t => {
+                const panel = document.getElementById(`tab${t}`);
+                if (panel) panel.classList.add('hidden');
+            });
+            const panelActivo = document.getElementById(`tab${tab}`);
+            if (panelActivo) panelActivo.classList.remove('hidden');
+            
+            if (tab === 'Folios') cargarMateriasFolio();
+            if (tab === 'Calificar') cargarMateriasCalificar();
+            if (tab === 'Resultados') cargarMateriasResultados();
+        };
+        
+        // ========== MATERIAS Y PREGUNTAS ==========
+        window.cargarMaterias = async function(selectId) {
+            const materiasRef = collection(db, "panel", "docentes", "maestros", usuario.id, "materias");
+            const materias = await getDocs(materiasRef);
+            let options = '<option value="">-- Selecciona una materia --</option>';
+            materias.forEach(doc => {
+                options += `<option value="${doc.id}">${doc.data().nombre}</option>`;
+            });
+            document.getElementById(selectId).innerHTML = options;
+        };
+        
+        window.crearMateria = async function() {
+            const nombre = document.getElementById('nombreMateria').value.trim();
+            if (!nombre) return alert("Ingresa nombre");
+            
+            const materiasRef = collection(db, "panel", "docentes", "maestros", usuario.id, "materias");
+            const q = query(materiasRef, where("nombre", "==", nombre));
+            const existente = await getDocs(q);
+            if (!existente.empty) {
+                alert("❌ Ya tienes una materia con ese nombre. Usa otro.");
+                return;
+            }
+            
+            await addDoc(materiasRef, { nombre, fecha: new Date() });
+            alert("✅ Materia creada");
+            document.getElementById('nombreMateria').value = '';
+            await cargarMaterias('selectMateria');
+        };
+        
+        window.cargarPreguntasMateria = async function() {
+            const materiaId = document.getElementById('selectMateria').value;
+            if (!materiaId) return;
+            materiaActualId = materiaId;
+            const materiasSnap = await getDocs(collection(db, "panel", "docentes", "maestros", usuario.id, "materias"));
+            let nombreMateria = '';
+            materiasSnap.forEach(d => { if (d.id === materiaId) nombreMateria = d.data().nombre; });
+            document.getElementById('materiaSeleccionada').innerText = nombreMateria;
+            document.getElementById('panelPreguntas').classList.remove('hidden');
+            
+            const preguntasRef = collection(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaId, "preguntas");
+            const preguntas = await getDocs(preguntasRef);
+            let html = '';
+            preguntas.forEach(doc => {
+                const p = doc.data();
+                html += `<div class="pregunta-card" id="pregunta-${doc.id}">
+                            <strong>❓ ${p.texto}</strong><br>
+                            Tipo: ${p.tipo === 'abierta' ? '📝 Abierta' : '🔘 Opción Múltiple'}`;
+                if (p.tipo === 'multiple' && p.opciones) {
+                    html += `<br>Opciones: A) ${p.opciones.A}, B) ${p.opciones.B}, C) ${p.opciones.C}, D) ${p.opciones.D}<br>✅ Correcta: ${p.respuestaCorrecta}`;
+                }
+                html += `<div class="flex-row" style="margin-top:10px;">
+                            <button onclick="editarPregunta('${doc.id}')" class="btn-warning" style="background:#3498db;">✏️ Editar</button>
+                            <button onclick="eliminarPregunta('${doc.id}')" class="btn-warning" style="background:#e74c3c;">🗑️ Eliminar</button>
+                         </div>
+                         </div>`;
+            });
+            document.getElementById('listaPreguntas').innerHTML = html || 'No hay preguntas';
+            
+            const btnPDF = document.getElementById('btnExportarPDF');
+            if (html && html !== 'No hay preguntas') {
+                btnPDF.style.display = 'inline-block';
+            } else {
+                btnPDF.style.display = 'none';
+            }
+        };
+        
+        window.mostrarOpciones = function() {
+            const tipo = document.getElementById('tipoPregunta').value;
+            document.getElementById('opcionesMultiple').classList.toggle('hidden', tipo !== 'multiple');
+        };
+        
+        // Función para verificar si ya existe una pregunta con el mismo texto en la materia actual
+        async function existePregunta(texto, excluirId = null) {
+            const preguntasRef = collection(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaActualId, "preguntas");
+            const q = query(preguntasRef, where("texto", "==", texto));
+            const snapshot = await getDocs(q);
+            if (excluirId) {
+                // Si estamos editando, excluir la propia pregunta
+                return snapshot.docs.some(doc => doc.id !== excluirId);
+            }
+            return !snapshot.empty;
+        }
+        
+        window.guardarPregunta = async function() {
+            const texto = document.getElementById('textoPregunta').value.trim();
+            const tipo = document.getElementById('tipoPregunta').value;
+            if (!texto) return alert("Ingresa texto");
+            
+            // Verificar duplicado
+            if (await existePregunta(texto)) {
+                alert("❌ Ya existe una pregunta con este texto en la materia. Por favor, usa un texto diferente.");
+                return;
+            }
+            
+            let pregunta = { texto, tipo, fecha: new Date() };
+            if (tipo === 'multiple') {
+                pregunta.opciones = {
+                    A: document.getElementById('opcionA').value,
+                    B: document.getElementById('opcionB').value,
+                    C: document.getElementById('opcionC').value,
+                    D: document.getElementById('opcionD').value
+                };
+                pregunta.respuestaCorrecta = document.getElementById('respuestaCorrecta').value;
+            }
+            
+            await addDoc(collection(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaActualId, "preguntas"), pregunta);
+            alert("✅ Pregunta guardada");
+            document.getElementById('textoPregunta').value = '';
+            document.getElementById('opcionA').value = '';
+            document.getElementById('opcionB').value = '';
+            document.getElementById('opcionC').value = '';
+            document.getElementById('opcionD').value = '';
+            document.getElementById('tipoPregunta').value = 'abierta';
+            mostrarOpciones();
+            await cargarPreguntasMateria();
+        };
+        
+        // ========== EDITAR PREGUNTA ==========
+        window.editarPregunta = async function(preguntaId) {
+            const preguntaRef = doc(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaActualId, "preguntas", preguntaId);
+            const preguntaDoc = await getDoc(preguntaRef);
+            const pregunta = preguntaDoc.data();
+            
+            // Crear modal para edición
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3>✏️ Editar Pregunta</h3>
+                    <input type="text" id="editTexto" value="${escapeHtml(pregunta.texto)}" placeholder="Texto de la pregunta">
+                    <select id="editTipo">
+                        <option value="abierta" ${pregunta.tipo === 'abierta' ? 'selected' : ''}>📝 Pregunta Abierta</option>
+                        <option value="multiple" ${pregunta.tipo === 'multiple' ? 'selected' : ''}>🔘 Opción Múltiple</option>
+                    </select>
+                    <div id="editOpcionesMultiple" style="display: ${pregunta.tipo === 'multiple' ? 'block' : 'none'};">
+                        <div class="opcion-item"><input type="text" id="editOpcionA" value="${escapeHtml(pregunta.opciones?.A || '')}" placeholder="Opción A"></div>
+                        <div class="opcion-item"><input type="text" id="editOpcionB" value="${escapeHtml(pregunta.opciones?.B || '')}" placeholder="Opción B"></div>
+                        <div class="opcion-item"><input type="text" id="editOpcionC" value="${escapeHtml(pregunta.opciones?.C || '')}" placeholder="Opción C"></div>
+                        <div class="opcion-item"><input type="text" id="editOpcionD" value="${escapeHtml(pregunta.opciones?.D || '')}" placeholder="Opción D"></div>
+                        <select id="editRespuestaCorrecta">
+                            <option value="A" ${pregunta.respuestaCorrecta === 'A' ? 'selected' : ''}>A) Correcta</option>
+                            <option value="B" ${pregunta.respuestaCorrecta === 'B' ? 'selected' : ''}>B) Correcta</option>
+                            <option value="C" ${pregunta.respuestaCorrecta === 'C' ? 'selected' : ''}>C) Correcta</option>
+                            <option value="D" ${pregunta.respuestaCorrecta === 'D' ? 'selected' : ''}>D) Correcta</option>
+                        </select>
+                    </div>
+                    <div class="flex-row" style="margin-top:20px;">
+                        <button id="guardarEdicion" class="btn-success">💾 Guardar Cambios</button>
+                        <button id="cancelarEdicion" class="btn-warning">❌ Cancelar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Mostrar/ocultar opciones según tipo
+            const editTipo = modal.querySelector('#editTipo');
+            const editOpcionesDiv = modal.querySelector('#editOpcionesMultiple');
+            editTipo.addEventListener('change', () => {
+                editOpcionesDiv.style.display = editTipo.value === 'multiple' ? 'block' : 'none';
+            });
+            
+            const guardarBtn = modal.querySelector('#guardarEdicion');
+            const cancelarBtn = modal.querySelector('#cancelarEdicion');
+            
+            guardarBtn.onclick = async () => {
+                const nuevoTexto = modal.querySelector('#editTexto').value.trim();
+                const nuevoTipo = editTipo.value;
+                if (!nuevoTexto) {
+                    alert("El texto de la pregunta no puede estar vacío");
+                    return;
+                }
+                // Verificar duplicado excluyendo la propia pregunta
+                const duplicado = await existePregunta(nuevoTexto, preguntaId);
+                if (duplicado) {
+                    alert("❌ Ya existe otra pregunta con este texto en la misma materia.");
+                    return;
+                }
+                
+                let datosActualizados = { texto: nuevoTexto, tipo: nuevoTipo };
+                if (nuevoTipo === 'multiple') {
+                    const opcionA = modal.querySelector('#editOpcionA').value;
+                    const opcionB = modal.querySelector('#editOpcionB').value;
+                    const opcionC = modal.querySelector('#editOpcionC').value;
+                    const opcionD = modal.querySelector('#editOpcionD').value;
+                    const correcta = modal.querySelector('#editRespuestaCorrecta').value;
+                    datosActualizados.opciones = { A: opcionA, B: opcionB, C: opcionC, D: opcionD };
+                    datosActualizados.respuestaCorrecta = correcta;
+                } else {
+                    // Si se cambia de múltiple a abierta, eliminar campos específicos
+                    datosActualizados.opciones = null;
+                    datosActualizados.respuestaCorrecta = null;
+                }
+                await updateDoc(preguntaRef, datosActualizados);
+                alert("✅ Pregunta actualizada");
+                modal.remove();
+                await cargarPreguntasMateria();
+            };
+            
+            cancelarBtn.onclick = () => modal.remove();
+        };
+        
+        window.eliminarPregunta = async function(preguntaId) {
+            if (confirm("¿Eliminar esta pregunta permanentemente?")) {
+                const preguntaRef = doc(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaActualId, "preguntas", preguntaId);
+                await deleteDoc(preguntaRef);
+                alert("✅ Pregunta eliminada");
+                await cargarPreguntasMateria();
+            }
+        };
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // ========== EXPORTAR A PDF CON WINDOW.PRINT ==========
+        window.exportarExamenPDF = function() {
+            const materiaNombre = document.getElementById('materiaSeleccionada').innerText;
+            if (!materiaNombre) {
+                alert("Primero selecciona una materia");
+                return;
+            }
+            
+            const preguntasDiv = document.getElementById('listaPreguntas');
+            if (!preguntasDiv.innerHTML || preguntasDiv.innerHTML === 'No hay preguntas') {
+                alert("No hay preguntas para exportar");
+                return;
+            }
+            
+            // Abrir una nueva ventana para la vista de impresión
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Examen: ${materiaNombre}</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 20px;
+                        }
+                        h1 {
+                            text-align: center;
+                            color: #2c3e50;
+                        }
+                        h3 {
+                            text-align: center;
+                            color: #34495e;
+                        }
+                        .pregunta-card {
+                            border-left: 4px solid #3498db;
+                            padding: 10px;
+                            margin: 15px 0;
+                            background: #f9f9f9;
+                            break-inside: avoid;
+                        }
+                        .pregunta-card strong {
+                            display: block;
+                            margin-bottom: 8px;
+                        }
+                        hr {
+                            margin: 20px 0;
+                        }
+                        .fecha {
+                            text-align: center;
+                            font-size: 12px;
+                            margin-top: 30px;
+                            color: #7f8c8d;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>Examen: ${materiaNombre}</h1>
+                    <h3>Docente: ${usuario.nombre}</h3>
+                    <hr>
+                    <div>
+                        ${preguntasDiv.innerHTML}
+                    </div>
+                    <hr>
+                    <div class="fecha">Fecha: ${new Date().toLocaleString()}</div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+            printWindow.onafterprint = function() {
+                printWindow.close();
+            };
+        };
+        
+        // ========== FOLIOS ==========
+        window.cargarMateriasFolio = async function() {
+            await cargarMaterias('selectMateriaFolio');
+            const selectMateria = document.getElementById('selectMateriaFolio');
+            selectMateria.onchange = () => {
+                cargarAlumnosParaFolio();
+                cargarFolios();
+            };
+            if (selectMateria.value) {
+                cargarAlumnosParaFolio();
+                cargarFolios();
+            }
+        };
+        
+        window.cargarAlumnosParaFolio = async function() {
+            const materiaId = document.getElementById('selectMateriaFolio').value;
+            if (!materiaId) return;
+            const alumnosRef = collection(db, "panel", "alumnos", "alumnos");
+            const alumnos = await getDocs(alumnosRef);
+            let options = '<option value="">-- Selecciona un alumno --</option>';
+            alumnos.forEach(doc => {
+                options += `<option value="${doc.id}">${doc.data().nombre} (${doc.data().correo})</option>`;
+            });
+            document.getElementById('selectAlumnoFolio').innerHTML = options;
+        };
+        
+        window.generarFolio = async function() {
+            const materiaId = document.getElementById('selectMateriaFolio').value;
+            const alumnoId = document.getElementById('selectAlumnoFolio').value;
+            if (!materiaId) return alert("Selecciona una materia");
+            if (!alumnoId) return alert("Selecciona un alumno");
+            
+            try {
+                const alumnoDoc = await getDoc(doc(db, "panel", "alumnos", "alumnos", alumnoId));
+                if (!alumnoDoc.exists()) return alert("El alumno no existe");
+                const alumnoNombre = alumnoDoc.data().nombre;
+                
+                const fecha = new Date();
+                const fechaStr = `${fecha.getFullYear()}${(fecha.getMonth()+1).toString().padStart(2,'0')}${fecha.getDate().toString().padStart(2,'0')}`;
+                const random = Math.floor(1000 + Math.random() * 9000);
+                const materiaAbrev = materiaId.substring(0,4).toUpperCase();
+                const codigo = `${materiaAbrev}-${fechaStr}-${random}`;
+                
+                const foliosRef = collection(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaId, "folios");
+                const q = query(foliosRef, where("codigo", "==", codigo));
+                const existente = await getDocs(q);
+                if (!existente.empty) {
+                    alert("Código duplicado, reintentando...");
+                    return generarFolio();
+                }
+                
+                await addDoc(foliosRef, {
+                    codigo, alumnoId, alumnoNombre, usado: false, fechaCreacion: new Date()
+                });
+                
+                document.getElementById('folioDisplay').innerText = codigo;
+                document.getElementById('folioGenerado').classList.remove('hidden');
+                cargarFolios();
+                alert(`✅ Folio generado: ${codigo}`);
+            } catch (error) {
+                console.error(error);
+                alert("Error al generar folio");
+            }
+        };
+        
+        window.cargarFolios = async function() {
+            const materiaId = document.getElementById('selectMateriaFolio').value;
+            if (!materiaId) {
+                document.getElementById('listaFolios').innerHTML = '<div class="info-box">Selecciona una materia para ver sus folios.</div>';
+                return;
+            }
+            
+            const foliosRef = collection(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaId, "folios");
+            const folios = await getDocs(foliosRef);
+            
+            if (folios.empty) {
+                document.getElementById('listaFolios').innerHTML = '<div class="info-box">No hay folios generados para esta materia.</div>';
+                return;
+            }
+            
+            let html = '';
+            folios.forEach(doc => {
+                const f = doc.data();
+                const fechaCreacion = f.fechaCreacion ? new Date(f.fechaCreacion.seconds * 1000).toLocaleString() : 'Fecha desconocida';
+                const estadoTexto = f.usado ? '🔴 USADO' : '🟢 DISPONIBLE';
+                const estadoClass = f.usado ? 'estado-usado' : 'estado-disponible';
+                html += `
+                    <div class="folio-card">
+                        <div class="folio-info">
+                            <div class="folio-codigo">🔑 ${f.codigo}</div>
+                            <div><strong>👤 Alumno:</strong> ${f.alumnoNombre}</div>
+                            <div class="badge-fecha">📅 Creado: ${fechaCreacion}</div>
+                        </div>
+                        <div class="folio-estado">
+                            <span class="${estadoClass}">${estadoTexto}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('listaFolios').innerHTML = html;
+        };
+        
+        window.copiarFolio = function() {
+            navigator.clipboard.writeText(document.getElementById('folioDisplay').innerText);
+            alert("Folio copiado al portapapeles");
+        };
+        
+        // ========== CALIFICAR EXÁMENES PENDIENTES ==========
+        window.cargarMateriasCalificar = async function() {
+            await cargarMaterias('selectMateriaCalificar');
+        };
+        
+        window.cargarResultadosPendientes = async function() {
+            const materiaId = document.getElementById('selectMateriaCalificar').value;
+            if (!materiaId) return;
+            
+            const materiaDoc = await getDoc(doc(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaId));
+            const nombreMateria = materiaDoc.data().nombre;
+            
+            const resultadosRef = collection(db, "Resultado");
+            const q = query(resultadosRef, where("materia", "==", nombreMateria), where("estado", "==", "pendiente"));
+            const resultados = await getDocs(q);
+            
+            if (resultados.empty) {
+                document.getElementById('resultadosPendientes').innerHTML = '<div class="info-box">No hay exámenes pendientes de calificar.</div>';
+                return;
+            }
+            
+            let html = '';
+            for (const docSnap of resultados.docs) {
+                const r = docSnap.data();
+                html += `<div class="resultado-card" id="res-${docSnap.id}">
+                            <strong>👤 ${r.alumnoNombre}</strong><br>
+                            📅 ${new Date(r.fecha.seconds * 1000).toLocaleString()}<br>
+                            <div class="flex-row">
+                                <span class="calificacion-pendiente">PENDIENTE</span>
+                                <button onclick="calificarExamen('${docSnap.id}', '${r.alumnoNombre}')" class="btn-warning">✏️ CALIFICAR</button>
+                            </div>
+                         </div>`;
+            }
+            document.getElementById('resultadosPendientes').innerHTML = html;
+        };
+        
+        window.calificarExamen = async function(resultadoId, alumnoNombre) {
+            const resultadoRef = doc(db, "Resultado", resultadoId);
+            const resultadoSnap = await getDoc(resultadoRef);
+            const resultado = resultadoSnap.data();
+            
+            let preguntasAbiertas = resultado.respuestas.filter(r => r.correcta === null);
+            if (preguntasAbiertas.length === 0) {
+                alert("Este examen no tiene preguntas abiertas, ya está calificado automáticamente.");
+                return;
+            }
+            
+            let calificaciones = [];
+            for (let i = 0; i < preguntasAbiertas.length; i++) {
+                let nota = prompt(`Calificación para la pregunta abierta ${i+1} (0-10):\n\nPregunta: ${preguntasAbiertas[i].pregunta}\nRespuesta: ${preguntasAbiertas[i].respuesta}`);
+                if (nota === null) return;
+                nota = parseFloat(nota);
+                if (isNaN(nota)) nota = 0;
+                calificaciones.push(nota);
+            }
+            
+            let totalCorrectas = resultado.correctas || 0;
+            let totalMultiple = resultado.totalMultiple || 0;
+            let totalAbiertas = preguntasAbiertas.length;
+            let sumaAbiertas = calificaciones.reduce((a,b) => a + b, 0);
+            let aciertosAbiertas = sumaAbiertas / 10;
+            let nuevaCorrectas = totalCorrectas + aciertosAbiertas;
+            let totalPreguntasNum = totalMultiple + totalAbiertas;
+            let nuevoPorcentajeCalc = Math.round((nuevaCorrectas / totalPreguntasNum) * 100);
+            
+            let nuevasRespuestas = resultado.respuestas.map(r => {
+                if (r.correcta === null) {
+                    let idx = preguntasAbiertas.findIndex(p => p.preguntaId === r.preguntaId);
+                    let nota = calificaciones[idx];
+                    r.correcta = (nota >= 6);
+                    r.calificacionManual = nota;
+                }
+                return r;
+            });
+            
+            await updateDoc(resultadoRef, {
+                estado: "calificado",
+                porcentaje: nuevoPorcentajeCalc,
+                respuestas: nuevasRespuestas,
+                correctas: nuevaCorrectas,
+                fechaCalificacion: new Date()
+            });
+            
+            alert(`✅ Examen calificado. Nuevo porcentaje: ${nuevoPorcentajeCalc}%`);
+            cargarResultadosPendientes();
+        };
+        
+        // ========== VER RESULTADOS FINALES ==========
+        window.cargarMateriasResultados = async function() {
+            await cargarMaterias('selectMateriaResultados');
+        };
+        
+        window.cargarResultadosFinales = async function() {
+            const materiaId = document.getElementById('selectMateriaResultados').value;
+            if (!materiaId) return;
+            const materiaDoc = await getDoc(doc(db, "panel", "docentes", "maestros", usuario.id, "materias", materiaId));
+            const nombreMateria = materiaDoc.data().nombre;
+            
+            const resultadosRef = collection(db, "Resultado");
+            const q = query(resultadosRef, where("materia", "==", nombreMateria));
+            const resultados = await getDocs(q);
+            
+            if (resultados.empty) {
+                document.getElementById('resultadosFinales').innerHTML = '<div class="info-box">No hay resultados.</div>';
+                return;
+            }
+            
+            let html = '';
+            resultados.forEach(doc => {
+                const r = doc.data();
+                const estado = r.estado === 'calificado' ? '✅ Calificado' : '⏳ Pendiente';
+                const claseEstado = r.estado === 'calificado' ? 'calificacion-aprobado' : 'calificacion-pendiente';
+                html += `<div class="resultado-card">
+                            <strong>👤 ${r.alumnoNombre}</strong><br>
+                            📅 ${new Date(r.fecha.seconds * 1000).toLocaleString()}<br>
+                            📊 Porcentaje: ${r.porcentaje || 0}%<br>
+                            <span class="${claseEstado}">${estado}</span>
+                         </div>`;
+            });
+            document.getElementById('resultadosFinales').innerHTML = html;
+        };
+        
+        cargarMaterias('selectMateria');
+    </script>
+</body>
+</html>
